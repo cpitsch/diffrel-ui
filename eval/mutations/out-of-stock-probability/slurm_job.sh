@@ -22,7 +22,7 @@ FOLLOWS="directly"
 mkdir -p "$OUT_DIR"
 
 log1="$LOGS_DIR/baseline_${SLURM_ARRAY_TASK_ID}.xml.gz"
-log2="$LOGS_DIR/out-of-stock-probability_${SLURM_ARRAY_TASK_ID}.xml.gz"
+log2="$LOGS_DIR/out-of-stock-probability-50_${SLURM_ARRAY_TASK_ID}.xml.gz"
 out_file="$OUT_DIR/baseline_${SLURM_ARRAY_TASK_ID}_vs_out-of-stock-probability-50_${SLURM_ARRAY_TASK_ID}.diffrel.json"
 
 "$DIFFREL_EXE" --permutations "$PERMUTATIONS" --alpha "$ALPHA" --seed "$SEED" --follows "$FOLLOWS" --format "json" \
