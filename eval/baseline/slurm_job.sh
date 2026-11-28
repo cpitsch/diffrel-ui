@@ -6,14 +6,14 @@
 #SBATCH --cpus-per-task=32
 #SBATCH --partition=c23ms
 #SBATCH --array=0-19
-#SBATCH --output=stdout/diffrel-baseline-%a.txt
+#SBATCH --output=results/slurm/%x-%a.txt
 
 ### Program Code
-cd ~/diffrel/experiments/baseline
+cd ~/diffrel/diffrel-ui/eval/baseline
 
 LOGS_DIR="xml"
 OUT_DIR="results"
-DIFFREL_EXE="$HOME/diffrel/diffrel-cli/target/release/diffrel-cli"
+DIFFREL_EXE="$HOME/diffrel/diffrel/target/release/diffrel-cli"
 PERMUTATIONS=5000
 ALPHA=0.05
 SEED=42
@@ -30,4 +30,4 @@ log2="$LOGS_DIR/baseline_${n2}.xml.gz"
 out_file="$OUT_DIR/baseline_${n1}_vs_baseline_${n2}.diffrel.json"
 
 "$DIFFREL_EXE" --permutations "$PERMUTATIONS" --alpha "$ALPHA" --seed "$SEED" --follows "$FOLLOWS" --format "json" \
-    "$log1" "$log2" > "$out_file" 2>&1
+    "$log1" "$log2" > "$out_file"
