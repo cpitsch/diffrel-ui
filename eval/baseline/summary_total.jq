@@ -1,4 +1,4 @@
-# Sums up false positve counts among all result files
+# Sums up false positive counts among all result files
 # Usage (PowerShell): jq -sf summary_total.jq (Get-ChildItem results\*.diffrel.json)
 # Usage (bash/zsh): jq -sf summary_total.jq results/*.diffrel.json
 
