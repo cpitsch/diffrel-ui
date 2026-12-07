@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cargo build --release --manifest-path ~/diffrel/diffrel/Cargo.toml
+cargo build --release --manifest-path ~/diffrel/diffrel/Cargo.toml --workspace
 
 cd ~/diffrel/diffrel-ui/eval/mutations
 
