@@ -249,7 +249,7 @@ export function ProcessModelView({
     return (
       <div style={emptyStateStyle}>
         {isPending ? (
-          "Discovering process model…"
+          "Discovering process model and running comparison…"
         ) : (
           <>
             <div>
@@ -682,16 +682,9 @@ function ProcessModelCanvas({
           flexShrink: 0,
         }}
       >
-        <div
-          style={{
-            position: "absolute",
-            right: 14,
-            top: "50%",
-            transform: "translateY(-50%)",
-            display: "flex",
-            gap: 6,
-          }}
-        >
+        {/* In normal flow (not absolutely positioned) so the filters can't overlap the buttons
+            when the window is narrow; `order` keeps them on the right. */}
+        <div style={{ display: "flex", gap: 6, flexShrink: 0, order: 1 }}>
           <Button size="1" variant="soft" onClick={runFullLayout}>
             Reset layout
           </Button>
@@ -728,100 +721,111 @@ function ProcessModelCanvas({
         </div>
         <div
           style={{
+            flex: 1,
             display: "flex",
-            flexDirection: "column",
             alignItems: "center",
-            gap: 2,
+            justifyContent: "center",
+            flexWrap: "wrap",
+            gap: 20,
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <Text size="1" weight="medium" style={{ whiteSpace: "nowrap" }}>
-              Effect Size
-            </Text>
-            <Slider
-              size="1"
-              style={{ width: 140 }}
-              min={0}
-              max={1}
-              step={0.01}
-              value={[minEffectSize]}
-              onValueChange={([v]) => onMinEffectSizeChange(v)}
-            />
-          </div>
-          <Text size="1" color="gray" style={{ whiteSpace: "nowrap" }}>
-            {overlayCoverage.shown} / {overlayCoverage.total} edges · |δ| ≥{" "}
-            {minEffectSize.toFixed(2)}
-          </Text>
-        </div>
-
-        <div
-          style={{
-            width: 1,
-            alignSelf: "stretch",
-            background: "rgba(0,0,0,0.08)",
-          }}
-        />
-
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: 2,
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <Text size="1" weight="medium" style={{ whiteSpace: "nowrap" }}>
-              Directly-Follows Arcs
-            </Text>
-            {SHOW_DF_FILTER_MODE_TOGGLE && (
-              <SegmentedControl.Root
-                value={dfFilterMode}
-                onValueChange={(v) => onDfFilterModeChange(v as DfFilterMode)}
-                size="1"
-              >
-                <SegmentedControl.Item
-                  value="Ratio"
-                  title="Fraction of the source activity's outgoing flow"
-                >
-                  Ratio
-                </SegmentedControl.Item>
-                <SegmentedControl.Item
-                  value="Count"
-                  title="Raw occurrence count"
-                >
-                  Count
-                </SegmentedControl.Item>
-              </SegmentedControl.Root>
-            )}
-            {dfFilterMode === "Ratio" ? (
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 2,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <Text size="1" weight="medium" style={{ whiteSpace: "nowrap" }}>
+                Effect Size
+              </Text>
               <Slider
                 size="1"
                 style={{ width: 140 }}
                 min={0}
                 max={1}
                 step={0.01}
-                value={[minFanoutRatio]}
-                onValueChange={([v]) => onMinFanoutRatioChange(v)}
+                value={[minEffectSize]}
+                onValueChange={([v]) => onMinEffectSizeChange(v)}
               />
-            ) : (
-              <Slider
-                size="1"
-                style={{ width: 140 }}
-                min={0}
-                max={maxGroupSize}
-                step={1}
-                value={[dfArcCount]}
-                onValueChange={([v]) => onDfArcCountChange(v)}
-              />
-            )}
+            </div>
+            <Text size="1" color="gray" style={{ whiteSpace: "nowrap" }}>
+              {overlayCoverage.shown} / {overlayCoverage.total} edges · |δ| ≥{" "}
+              {minEffectSize.toFixed(2)}
+            </Text>
           </div>
-          <Text size="1" color="gray" style={{ whiteSpace: "nowrap" }}>
-            {dfCoverage.shown} / {dfCoverage.total} arcs ·{" "}
-            {dfFilterMode === "Ratio"
-              ? `ratio ≥ ${minFanoutRatio.toFixed(2)}`
-              : `${dfCoverage.total > 0 ? Math.round((dfCoverage.shown / dfCoverage.total) * 100) : 0}% of arcs`}
-          </Text>
+
+          <div
+            style={{
+              width: 1,
+              alignSelf: "stretch",
+              background: "rgba(0,0,0,0.08)",
+            }}
+          />
+
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 2,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <Text size="1" weight="medium" style={{ whiteSpace: "nowrap" }}>
+                Directly-Follows Arcs
+              </Text>
+              {SHOW_DF_FILTER_MODE_TOGGLE && (
+                <SegmentedControl.Root
+                  value={dfFilterMode}
+                  onValueChange={(v) => onDfFilterModeChange(v as DfFilterMode)}
+                  size="1"
+                >
+                  <SegmentedControl.Item
+                    value="Ratio"
+                    title="Fraction of the source activity's outgoing flow"
+                  >
+                    Ratio
+                  </SegmentedControl.Item>
+                  <SegmentedControl.Item
+                    value="Count"
+                    title="Raw occurrence count"
+                  >
+                    Count
+                  </SegmentedControl.Item>
+                </SegmentedControl.Root>
+              )}
+              {dfFilterMode === "Ratio" ? (
+                <Slider
+                  size="1"
+                  style={{ width: 140 }}
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={[minFanoutRatio]}
+                  onValueChange={([v]) => onMinFanoutRatioChange(v)}
+                />
+              ) : (
+                <Slider
+                  size="1"
+                  style={{ width: 140 }}
+                  min={0}
+                  max={maxGroupSize}
+                  step={1}
+                  value={[dfArcCount]}
+                  onValueChange={([v]) => onDfArcCountChange(v)}
+                />
+              )}
+            </div>
+            <Text size="1" color="gray" style={{ whiteSpace: "nowrap" }}>
+              {dfCoverage.shown} / {dfCoverage.total} arcs ·{" "}
+              {dfFilterMode === "Ratio"
+                ? `ratio ≥ ${minFanoutRatio.toFixed(2)}`
+                : `${dfCoverage.total > 0 ? Math.round((dfCoverage.shown / dfCoverage.total) * 100) : 0}% of arcs`}
+            </Text>
+          </div>
         </div>
       </div>
 
@@ -836,6 +840,7 @@ function ProcessModelCanvas({
           edgeTypes={DFG_EDGE_TYPES}
           fitView
           minZoom={0.05}
+          proOptions={{ hideAttribution: true }}
         >
           <Background />
           <Controls />

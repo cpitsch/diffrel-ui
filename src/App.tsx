@@ -724,7 +724,7 @@ function AppInner() {
                         />
                       )}
                       {pmMutation.isPending
-                        ? "Discovering…"
+                        ? "Running comparison…"
                         : "Discover process model"}
                     </Button>
                     {importedProcessModel && (
