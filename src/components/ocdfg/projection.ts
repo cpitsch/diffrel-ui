@@ -332,10 +332,9 @@ export function projectProcessModel(
     keepByCount = keep;
   }
 
-  const dfBackboneByPairAndType = new Map<string, ProjectedArc>();
-  let dfShown = 0;
+  const keptDf: number[] = [];
   for (let i = 0; i < pmDfg.arcs.length; i++) {
-    const { from, to, qualifier, countLog1, countLog2 } = pmDfg.arcs[i];
+    const { from, qualifier, countLog1, countLog2 } = pmDfg.arcs[i];
     let keep: boolean;
     if (dfFilterMode === "Ratio") {
       const [fanoutLog1, fanoutLog2] = fanoutTotals.get(
@@ -347,9 +346,57 @@ export function projectProcessModel(
     } else {
       keep = keepByCount!.has(i);
     }
-    if (!keep) continue;
-    dfShown++;
+    if (keep) keptDf.push(i);
+  }
 
+  // Complete one-sided activities: one that has visible incoming arcs but no outgoing ones (or
+  // vice versa) gets back its most common hidden DF arc of the missing direction. Terminal
+  // (START/END) arcs and shown E2E relations count as incoming/outgoing; self-loops don't, and are
+  // never added. One pass over the filtered state: arcs added here don't trigger further additions.
+  {
+    const hasIn = new Set<string>();
+    const hasOut = new Set<string>();
+    const visit = (from: string, to: string) => {
+      if (from === to) return;
+      hasOut.add(from);
+      hasIn.add(to);
+    };
+    for (const a of arcs) visit(a.from, a.to); // terminal arcs only, at this point
+    for (const i of keptDf) visit(pmDfg.arcs[i].from, pmDfg.arcs[i].to);
+    // Significant E2E relations shown by the overlay below: each is visible either as a dashed
+    // arc or as a highlight on a DF arc, so it counts as an incoming/outgoing arc too.
+    for (const [from, results] of Object.entries(e2eDrilldowns))
+      for (const r of results)
+        if (Math.abs(r.effectSize) >= minEffectSize) visit(from, r.objectType);
+
+    // Most common = higher of the two logs' counts; ties broken by arc key for determinism.
+    const kept = new Set(keptDf);
+    const weight = (i: number) =>
+      Math.max(pmDfg.arcs[i].countLog1, pmDfg.arcs[i].countLog2);
+    const better = (i: number, j: number | undefined) =>
+      j === undefined ||
+      weight(i) > weight(j) ||
+      (weight(i) === weight(j) &&
+        `${pmDfg.arcs[i].from}->${pmDfg.arcs[i].to}` <
+          `${pmDfg.arcs[j].from}->${pmDfg.arcs[j].to}`);
+    const bestOut = new Map<string, number>();
+    const bestIn = new Map<string, number>();
+    for (let i = 0; i < pmDfg.arcs.length; i++) {
+      const { from, to } = pmDfg.arcs[i];
+      if (kept.has(i) || from === to) continue;
+      if (hasIn.has(from) && !hasOut.has(from) && better(i, bestOut.get(from)))
+        bestOut.set(from, i);
+      if (hasOut.has(to) && !hasIn.has(to) && better(i, bestIn.get(to)))
+        bestIn.set(to, i);
+    }
+    for (const i of new Set([...bestOut.values(), ...bestIn.values()]))
+      keptDf.push(i);
+  }
+
+  const dfBackboneByPairAndType = new Map<string, ProjectedArc>();
+  const dfShown = keptDf.length;
+  for (const i of keptDf) {
+    const { from, to, qualifier, countLog1, countLog2 } = pmDfg.arcs[i];
     const arc: ProjectedArc = {
       id: `dfg::${from}->${to}::${qualifier.join(", ")}`,
       kind: "df",
