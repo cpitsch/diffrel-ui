@@ -414,8 +414,23 @@ export function projectProcessModel(
     }
   }
 
+  // Hide activities left without any visible incoming or outgoing arc (of any kind) by the filters
+  // above, unless they carry a significant result: hiding those would hide a detected difference.
+  const connected = new Set<string>();
+  for (const arc of arcs) {
+    connected.add(arc.from);
+    connected.add(arc.to);
+  }
+  const visibleNodes = nodes.filter(
+    (n) =>
+      n.kind !== "activity" ||
+      connected.has(n.id) ||
+      n.deviatingObjectTypes.length > 0 ||
+      n.e2eSignificant,
+  );
+
   return {
-    nodes,
+    nodes: visibleNodes,
     arcs,
     overlayCoverage: { shown: overlayShown, total: overlayTotal },
     dfCoverage,
