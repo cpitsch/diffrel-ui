@@ -1,6 +1,7 @@
 import { saveBlob } from "./components/GraphView";
 import { importComparisonResult } from "./tauriCommands";
 import type { EdgeRouting } from "./components/ocdfg/vendor/dfg/DfgEdge";
+import type { ProjectionFilters } from "./components/ocdfg/projection";
 import type {
   ComparisonOutput,
   DistanceMode,
@@ -29,6 +30,9 @@ import type {
 export interface ProcessModelLayout {
   nodePositions: Record<string, { x: number; y: number }>;
   edgeRouting: Record<string, EdgeRouting>;
+  /** Filter settings at export time, restored on import so the same arcs/nodes are shown.
+   *  Optional: files exported before this field existed fall back to the defaults. */
+  filters?: Partial<ProjectionFilters>;
 }
 
 /** Static-replay export of a Process model (OCDFG) comparison: the fully computed result plus
