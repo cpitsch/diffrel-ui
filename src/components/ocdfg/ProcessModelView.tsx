@@ -840,6 +840,7 @@ function ProcessModelCanvas({
           edgeTypes={DFG_EDGE_TYPES}
           fitView
           minZoom={0.05}
+          proOptions={{ hideAttribution: true }}
         >
           <Background />
           <Controls />
