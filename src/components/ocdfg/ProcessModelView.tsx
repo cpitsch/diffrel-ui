@@ -249,7 +249,7 @@ export function ProcessModelView({
     return (
       <div style={emptyStateStyle}>
         {isPending ? (
-          "Discovering process model…"
+          "Discovering process model and running comparison…"
         ) : (
           <>
             <div>
