@@ -178,9 +178,15 @@ export function ProcessModelView({
   const [minFanoutRatio, setMinFanoutRatio] = useState(0.05);
   const [dfArcCount, setDfArcCount] = useState(3);
 
+  // An imported result's saved filters take precedence over the defaults/auto-seed.
   useEffect(() => {
-    if (data) setDfArcCount(computeDfArcCountSeed(data.dfg.arcs));
-  }, [data]);
+    if (!data) return;
+    const saved = initialLayout?.filters;
+    setDfArcCount(saved?.dfArcCount ?? computeDfArcCountSeed(data.dfg.arcs));
+    if (saved?.minEffectSize !== undefined) setMinEffectSize(saved.minEffectSize);
+    if (saved?.dfFilterMode !== undefined) setDfFilterMode(saved.dfFilterMode);
+    if (saved?.minFanoutRatio !== undefined) setMinFanoutRatio(saved.minFanoutRatio);
+  }, [data, initialLayout]);
 
   const colorMap = useMemo(() => {
     if (!log1Summary || !log2Summary) return {};
@@ -299,7 +305,12 @@ export function ProcessModelView({
           maxGroupSize={maxGroupSize}
           dfCoverage={dfCoverage}
           initialLayout={initialLayout}
-          onExportResult={onExportResult}
+          onExportResult={(layout) =>
+            onExportResult({
+              ...layout,
+              filters: { minEffectSize, dfFilterMode, minFanoutRatio, dfArcCount },
+            })
+          }
         />
       </ReactFlowProvider>
     </div>
