@@ -753,6 +753,7 @@ dependencies = [
 [[package]]
 name = "diffrel"
 version = "0.1.0"
+source = "git+https://github.com/cpitsch/diffrel?rev=2d44b14#2d44b14b38ca7584117d42ab8b50cb7115655229"
 dependencies = [
  "disjoint",
  "itertools",
