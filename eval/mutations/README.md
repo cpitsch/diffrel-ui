@@ -1,6 +1,5 @@
 - All experiments are run by comparing the baseline log with index `i` with the mutated log with index `i`. In that order! (The test is symmetric, but for exactly reproducible results, this order is necessary)
 - 5 Experiments for each mutation. For space reasons, only the first is discussed in the paper.
-- All experiments are run with 5000 permutations, $\alpha=0.05$, and seed 42 via the UI
-    - `diffrel` commit hash [`afd2131`](https://github.com/cpitsch/diffrel/commit/afd2131)
-    - `diffrel-ui` commit hash [`30f9ace`](https://github.com/cpitsch/diffrel-ui/commit/30f9ace)
-    - The `slurm_job.sh` scripts run the same comparisons using the CLI. The reported results are based on the UI.
+- All experiments are run with 5000 permutations, $\alpha=0.05$, and seed 42 via the CLI (`diffrel-cli`), using the `slurm_job.sh` scripts
+    - `diffrel` commit hash [`2d44b14`](https://github.com/cpitsch/diffrel/commit/2d44b14)
+    - The process model figures in the paper were created in the UI (`diffrel-ui` commit hash [`d58455f`](https://github.com/cpitsch/diffrel-ui/commit/d58455f))
